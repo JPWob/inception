@@ -1,0 +1,97 @@
+#When you leave ports: out of a service (like mariadb and wordpress), that service stays completely sealed inside Docker's internal network—only other containers on that same network can talk to it.
+
+
+services:
+  mariadb:        # <-- Becomes the hostname on your custom network. Docker's DNS automatically translates mariadb into whatever internal IP address the MariaDB container currently has
+    container_name: mariadb
+    image: mariadb:inception
+    build:
+      context: ./requirements/mariadb
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    secrets:
+      - db_root_password
+      - db_password
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - inception_net
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -p$$(cat /run/secrets/db_root_password)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped #respects manual stops during debugging
+
+  # wordpress:
+  #   container_name: wordpress
+  #   image: wordpress:inception
+  #   build:
+  #     context: ./requirements/wordpress
+  #     dockerfile: Dockerfile
+  #   depends_on:
+  #     - mariadb #depends_on: [mariadb], which only waits for the container to start—not for MariaDB to finish initializing.
+  #   env_file:
+  #     - .env
+  #   secrets:
+  #     - db_password
+  #     - wp_admin_password
+  #     - wp_user_password
+  #   volumes:
+  #     - wordpress_data:/var/www/html
+  #   networks:
+  #     - inception_net
+  #   restart: unless-stopped
+
+  # nginx:
+  #   container_name: nginx
+  #   image: nginx:inception
+  #   build:
+  #     context: ./requirements/nginx
+  #     dockerfile: Dockerfile
+  #   depends_on:
+  #     - wordpress
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - "443:443"
+  #   volumes:
+  #     - wordpress_data:/var/www/html:ro # Read-only volume for WordPress data
+  #   networks:
+  #     - inception_net
+  #   restart: unless-stopped
+
+volumes:
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/jpaselt/data/mariadb
+
+  wordpress_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/jpaselt/data/wordpress
+
+networks:
+  inception_net:
+    driver: bridge
+
+secrets:
+  db_root_password:
+    file: ../secrets/db_root_password.txt
+  db_password:
+    file: ../secrets/db_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt
+
+
+    #When you run Docker without a networks: section
+    #Docker attaches containers to its built-in default bridge network (bridge / 172.17.0.0/16), which lacks automatic container-name DNS resolution
+    #The default bridge network is shared across the entire Docker daemon on your VM. Any unrelated test container you spin up with docker run lands on that same 172.17.0.0/16 network alongside your Inception containers, rather than keeping your Inception stack isolated on its own private virtual switch.
