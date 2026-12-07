@@ -35,7 +35,6 @@ This document explains how to set up, build, debug, and maintain the Inception i
     - db_root_password.txt
     - wp_user_password.txt
     - wp_admin_password.txt \
-  ```
 
 ## Project arquitecture
 

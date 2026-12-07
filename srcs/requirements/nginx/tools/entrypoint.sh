@@ -1,7 +1,6 @@
 #!/bin/sh
 set -e
 
-# 1. Generate a self-signed SSL certificate if it doesn't exist yet
 if [ ! -f /etc/nginx/ssl/inception.crt ]; then
     openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
         -keyout /etc/nginx/ssl/inception.key \

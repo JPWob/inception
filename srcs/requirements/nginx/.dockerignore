@@ -3,5 +3,4 @@
 .env
 *.md
 .DS_Store
-*.swp
 .vscode

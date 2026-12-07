@@ -8,8 +8,10 @@ up:
 	@mkdir -p $(DATA_DIR)/mariadb $(DATA_DIR)/wordpress
 	@$(COMPOSE) up -d --build --remove-orphans
 
+#Because there is no file literally named "up" in your project folder, make assumes up hasn't been built yet and runs those two commands every single time you type make up—even 1 second after you just ran it.
+
 down:
-	@$(COMPOSE) down
+	@$(COMPOSE) down 
 
 stop:
 	@$(COMPOSE) stop
