@@ -1,3 +1,5 @@
+#Because of the domino rule, you should order your Dockerfile from least frequently changed (top) to most frequently changed (bottom).
+
 FROM debian:bookworm
 
 RUN apt-get update && apt-get upgrade -y && \
@@ -5,8 +7,8 @@ RUN apt-get update && apt-get upgrade -y && \
     rm -rf /var/lib/apt/lists/*
 
 # Do not install "mariadb-install-db" at build time
-# The database would get stored inside /var/lib/mysql in the container
-# But that folder will be mounted to  the volume /home/jpaselt/data/mariadb on the VM
+# The database would get stored inside /var/lib/mysql in the container image
+# But that folder will be mounted to  the volume /home/jpaselt/data/mariadb on the VM, when container is started
 # All files that were in /var/lib/mysql will overriden and it wil be empty, no database initialized
 
 #should i copy config or not
