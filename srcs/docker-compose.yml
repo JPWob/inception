@@ -4,7 +4,7 @@
 services:
   mariadb:        # <-- Becomes the hostname on your custom network. Docker's DNS automatically translates mariadb into whatever internal IP address the MariaDB container currently has
     container_name: mariadb
-    image: mariadb:inception
+    image: mariadb:inception #A Docker tag is a human-readable label that identifies a specific version or variant of an image, written as <name>:<tag> (for example, debian:bookworm or wordpress:inception).
     pull_policy: build
     build:
       context: ./requirements/mariadb
