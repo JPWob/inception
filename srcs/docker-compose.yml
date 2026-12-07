@@ -41,23 +41,23 @@ services:
       - inception_net
     restart: unless-stopped
 
-  # nginx:
-  #   container_name: nginx
-  #   image: nginx:inception
-  #   build:
-  #     context: ./requirements/nginx
-  #     dockerfile: Dockerfile
-  #   depends_on:
-  #     - wordpress
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - "443:443"
-  #   volumes:
-  #     - wordpress_data:/var/www/html:ro # Read-only volume for WordPress data
-  #   networks:
-  #     - inception_net
-  #   restart: unless-stopped
+  nginx:
+    container_name: nginx
+    image: nginx:inception
+    build:
+      context: ./requirements/nginx
+      dockerfile: Dockerfile
+    depends_on:
+      - wordpress
+    env_file:
+      - .env
+    ports:
+      - "443:443"
+    volumes:
+      - wordpress_data:/var/www/html:ro # Read-only volume for WordPress data
+    networks:
+      - inception_net
+    restart: unless-stopped
 
 volumes:
   mariadb_data:
