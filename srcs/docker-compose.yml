@@ -5,6 +5,7 @@ services:
   mariadb:        # <-- Becomes the hostname on your custom network. Docker's DNS automatically translates mariadb into whatever internal IP address the MariaDB container currently has
     container_name: mariadb
     image: mariadb:inception
+    pull_policy: build
     build:
       context: ./requirements/mariadb
       dockerfile: Dockerfile
@@ -17,32 +18,28 @@ services:
       - mariadb_data:/var/lib/mysql
     networks:
       - inception_net
-    healthcheck:
-      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -p$$(cat /run/secrets/db_root_password)"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
     restart: unless-stopped #respects manual stops during debugging
 
-  # wordpress:
-  #   container_name: wordpress
-  #   image: wordpress:inception
-  #   build:
-  #     context: ./requirements/wordpress
-  #     dockerfile: Dockerfile
-  #   depends_on:
-  #     - mariadb #depends_on: [mariadb], which only waits for the container to start—not for MariaDB to finish initializing.
-  #   env_file:
-  #     - .env
-  #   secrets:
-  #     - db_password
-  #     - wp_admin_password
-  #     - wp_user_password
-  #   volumes:
-  #     - wordpress_data:/var/www/html
-  #   networks:
-  #     - inception_net
-  #   restart: unless-stopped
+  wordpress:
+    container_name: wordpress
+    image: wordpress:inception #orces Docker to name and tag your locally built image wordpress:inception instead of an auto-generated name.
+    pull_policy: build
+    build:
+      context: ./requirements/wordpress
+      dockerfile: Dockerfile
+    depends_on:
+      - mariadb #depends_on: [mariadb], which only waits for the container to start—not for MariaDB to finish initializing.
+    env_file:
+      - .env
+    secrets:
+      - db_password
+      - wp_admin_password
+      - wp_user_password
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - inception_net
+    restart: unless-stopped
 
   # nginx:
   #   container_name: nginx

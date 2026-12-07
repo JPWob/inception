@@ -13,6 +13,7 @@ RUN apt-get update && apt-get upgrade -y && \
 COPY conf/50-server.cnf /etc/mysql/mariadb.conf.d/50-server.cnf
 COPY tools/entrypoint_db.sh /usr/local/bin/entrypoint_db.sh
 
+#RUN waits for a command to exit before saving the image layer.
 RUN chmod +x /usr/local/bin/entrypoint_db.sh
 
 EXPOSE 3306

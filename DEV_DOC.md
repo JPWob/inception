@@ -32,9 +32,9 @@ Note: Because the site uses a self-signed TLS certificate, your browser will dis
 
 
 * **Manging Credentials**
-Credentials (database passwords, WordPress admin and regular user accounts) must be stored locally inside ./secrets/. \
+Credentials (database passwords, WordPress admin and regular user accounts) must be stored locally inside a secrets folder in the same directory as this file. \
 These files are excluded from Git for security.\
-You need to create 
+You need to create ./secrets and inside:
     - db_password.txt
     - db_root_password.txt
     - wp_user_password.txt
