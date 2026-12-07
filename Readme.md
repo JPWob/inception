@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by jpaselt.*
+*This project has been created as part of the 42 curriculum by <login>.*
 
 # Inception
 
@@ -17,7 +17,7 @@ The infrastructure consists of three isolated containers connected via a dedicat
 - A Linux virtual machine with **Docker**, **Docker Compose (v2)**, and **GNU Make** installed.
 - Local domain resolution configured in `/etc/hosts`:
   ```text
-  127.0.0.1 jpaselt.42.fr
+  127.0.0.1 <login>.42.fr
   ```
 - Environment configuration in `srcs/.env` and password files inside `./secrets/` (`db_password.txt`, `db_root_password.txt`, `wp_admin_password.txt`, `wp_user_password.txt`).
 
@@ -38,7 +38,7 @@ make fclean
 make re
 ```
 
-Once running, access the website at `https://jpaselt.42.fr` and the admin dashboard at `https://jpaselt.42.fr/wp-admin`.
+Once running, access the website at `https://<login>.42.fr` and the admin dashboard at `https://<login>.42.fr/wp-admin`.
 
 For detailed operational and developer guides, see:
 - [User Documentation (`USER_DOC.md`)](USER_DOC.md)
@@ -60,7 +60,7 @@ For detailed operational and developer guides, see:
 
 ### Docker Volumes vs. Bind Mounts
 - **Standard Docker Volumes:** Managed entirely by Docker under `/var/lib/docker/volumes/`, abstracting storage locations away from host directory structures.
-- **Bind Mounts (`driver_opts` with `o: bind`):** Map named Docker volumes (`mariadb_data` and `wordpress_data`) directly to explicit host directories (`/home/jpaselt/data/mariadb` and `/home/jpaselt/data/wordpress`), combining Docker Compose volume management with transparent host-level inspection and persistence across container rebuilds.
+- **Bind Mounts (`driver_opts` with `o: bind`):** Map named Docker volumes (`mariadb_data` and `wordpress_data`) directly to explicit host directories (`/home/<login>/data/mariadb` and `/home/<login>/data/wordpress`), combining Docker Compose volume management with transparent host-level inspection and persistence across container rebuilds.
 
 ## Resources
 

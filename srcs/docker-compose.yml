@@ -16,6 +16,7 @@ services:
       - db_password
     volumes:
       - mariadb_data:/var/lib/mysql
+      #forbidden: /home/jpaselt/data/mariadb:/var/lib/mysql - run docker inspect mariadb
     networks:
       - inception_net
     restart: unless-stopped #respects manual stops during debugging

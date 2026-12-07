@@ -16,7 +16,7 @@ This document explains how to set up, build, debug, and maintain the Inception i
 1. **Configure Local Domain (`/etc/hosts`):**
    Ensure the domain points to localhost by adding this line to `/etc/hosts`:
    ```text
-   127.0.0.1 jpaselt.42.fr
+   127.0.0.1 <login>.42.fr
    ```
 
 2. Configure Environment Variables (srcs/.env):
@@ -107,6 +107,88 @@ Run all commands from the repository root:
 | `make re` | Executes `fclean` followed by `all` for a clean rebuild from scratch. |
 
 
+## Debugging & Inspection Commands
+
+### Check Running Processes & PID 1
+Verify that each container runs its main service as **PID 1** (via `exec` in entrypoint scripts) and that WordPress runs only `php-fpm` (no Apache or NGINX):
+```bash
+docker exec nginx ps aux
+docker exec wordpress ps aux
+docker exec mariadb ps aux
+```
+* **Check service logs:** 
+    ```
+    docker compose -f srcs/docker-compose.yml logs -f
+	```
+* **Check running containers:** \
+**VM level:**\
+(All three containers (nginx, wordpress, mariadb) should show status Up.)
+    ```
+    docker ps
+    ```
+    **Container level:** \
+    Runs the Linux ps aux command inside the wordpress container \
+to list every individual program/process running within it (such as php-fpm).\
+    ```
+    docker exec <containerName> ps aux
+    ```
+* **Accessing a Container Terminal** 
+    ```
+    docker exec -it <containerName> /bin/bash
+    ```
+* **Verify HTTPS access:** \
+    (A healthy setup returns an HTTP 200 OK (or 301/302 redirect) response.)
+    ```
+    curl -kI https://<login>.42.fr
+    ```
+
+### Inspect Volumnes
+```bash
+docker volume ls
+docker inspect mariadb
+```
+
+docker volume ls: your mariadb_data and wordpress_data volumes will appear in the list (bind mounts never appear here). \
+docker inspect mariadb :Mounts section: it will show "Type": "volume", not "Type": "bind"
+
+
+### Inspect Container Cgroups (Resource Control & Isolation)
+Docker isolates each container inside its own Linux **cgroup** (control group) for CPU, memory, and PID accounting:
+
+1. **Check the cgroup path inside a container (cgroup v2):**
+   ```bash
+   docker exec wordpress cat /proc/1/cgroup
+   ```
+2. **Locate and inspect the container's cgroup directory on the host:**
+   ```bash
+   CID=$(docker inspect -f '{{.Id}}' wordpress)
+   ls -la /sys/fs/cgroup/system.slice/docker-${CID}.scope/
+   ```
+   *(On systems using the `cgroupfs` driver instead of `systemd`, check `/sys/fs/cgroup/docker/${CID}/`.)*
+3. **View live resource usage and cgroup limits:**
+   ```bash
+   docker stats --no-stream
+   ```
+
+### Inspect Network, Volumes & Database Directly
+- **Verify bridge network and attached containers:**
+  ```bash
+  docker network inspect srcs_inception
+  ```
+- **Query MariaDB directly inside the container:**
+  ```bash
+  docker exec -it mariadb mysql -u root -p -e "SHOW DATABASES; SELECT user, host FROM mysql.user;"
+  ```
+- **Verify TLS version and certificate details:**
+  ```bash
+  openssl s_client -connect <login>.42.fr:443 -tls1_3 </dev/null
+  ```
+
+## **Acess the Website and Admin Panel**\
+Website: https://<login>.42.fr \
+WordPress Admin Panel: https://<login>.42.fr/wp-admin \
+
+
 ## Data Persistence & Shared Volumes
 
 Two Docker named volumes use local bind mounts (`driver_opts` with `o: bind`) mapped to the host filesystem so data survives container recreation and VM reboots:
@@ -170,52 +252,3 @@ These accounts do not exist at the Linux OS level—they live inside MariaDB's p
 - **WordPress Admin & Regular Users (`$WP_ADMIN_USER`, `$WP_USER`):**
   - Created by your WordPress `setup.sh` script via `wp core install` and `wp user create` (passwords from `secrets/wp_admin_password.txt` and `secrets/wp_user_password.txt`).
 
-## Debugging & Inspection Commands
-
-### Check Running Processes & PID 1
-Verify that each container runs its main service as **PID 1** (via `exec` in entrypoint scripts) and that WordPress runs only `php-fpm` (no Apache or NGINX):
-```bash
-docker exec nginx ps aux
-docker exec wordpress ps aux
-docker exec mariadb ps aux
-```
-*(If `procps` is not installed in a slim container, inspect PID 1 directly via `/proc`:)*
-```bash
-docker exec wordpress cat /proc/1/cmdline | tr '\0' ' '; echo
-```
-
-### Inspect Container Cgroups (Resource Control & Isolation)
-Docker isolates each container inside its own Linux **cgroup** (control group) for CPU, memory, and PID accounting:
-
-1. **Check the cgroup path inside a container (cgroup v2):**
-   ```bash
-   docker exec wordpress cat /proc/1/cgroup
-   ```
-2. **Locate and inspect the container's cgroup directory on the host:**
-   ```bash
-   CID=$(docker inspect -f '{{.Id}}' wordpress)
-   ls -la /sys/fs/cgroup/system.slice/docker-${CID}.scope/
-   ```
-   *(On systems using the `cgroupfs` driver instead of `systemd`, check `/sys/fs/cgroup/docker/${CID}/`.)*
-3. **View live resource usage and cgroup limits:**
-   ```bash
-   docker stats --no-stream
-   ```
-
-### Inspect Network, Volumes & Database Directly
-- **Verify bridge network and attached containers:**
-  ```bash
-  docker network inspect srcs_inception
-  ```
-- **Verify bind-mount volume paths:**
-  ```bash
-  docker volume inspect srcs_mariadb_data srcs_wordpress_data
-  ```
-- **Query MariaDB directly inside the container:**
-  ```bash
-  docker exec -it mariadb mysql -u root -p -e "SHOW DATABASES; SELECT user, host FROM mysql.user;"
-  ```
-- **Verify TLS version and certificate details:**
-  ```bash
-  openssl s_client -connect jpaselt.42.fr:443 -tls1_3 </dev/null
-  ```
